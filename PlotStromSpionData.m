@@ -148,7 +148,26 @@ function PlotStromSpionData(data)
         num_x_bins = 3 * 96; 
         x_edges = linspace(0, 24, num_x_bins + 1);
 
-        # Logarithmic y-axis bin edges to natively scale the resolution
+                # Define y-axis bins with higher resolution for low consumption
+        y_min = max(0, min(Y));
+        y_max = max(Y);
+        num_y_bins = 300;  # total bins including the high-power bin
+
+        y_cutoff = 3000;  # values >= this go into the last bin
+        if y_max <= y_cutoff
+            y_edges = linspace(y_min, y_max, num_y_bins + 1);
+        else
+            # First (num_y_bins-1) bins between y_min and y_cutoff, last bin for >= y_cutoff
+            y_edges = [linspace(y_min, y_cutoff, num_y_bins), y_max];
+        end
+
+        # Find bin index for each data point
+        [~, x_bin] = histc(X, x_edges);
+        [~, y_bin] = histc(Y, y_edges);
+
+        # Clamp indices to valid range
+        x_bin(x_bin > num_x_bins) = num_x_bins;
+        y_bin(y_bin > num_y_bins) = num_y_bins;
         # We use log10(val + 1) to handle zero consumption values gracefully
         y_min = max(0, min(Y));
         y_max = max(Y);
